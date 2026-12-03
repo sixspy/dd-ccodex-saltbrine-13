@@ -273,7 +273,7 @@ def evap_live(body: EvapLiveBody, ticket: SessionTicket = Depends(require_writer
 
 @app.get("/api/seal/list")
 def seal_list(_: SessionTicket = Depends(require_reader)):
-    return {"items": seal_flow.list_seals()}
+    return {"items": seal_flow.list_seals(), "conflicts": seal_flow.seal_conflicts()}
 
 
 @app.post("/api/seal/create")

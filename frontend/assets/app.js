@@ -282,8 +282,26 @@
       { key: "pool_code" },
       { key: "sealed_brix" },
       { key: "witness" },
-      { key: "status" },
+      { key: "status", format: function (v, row) {
+          return row.holder_conflict ? v + " ⚠双持有者" : v;
+        } },
     ]);
+    // 双裂封条冲突警示：同一采集多名封存持有者，禁止假绿静默。
+    const conflicts = sealed.conflicts || [];
+    const conflictBox = document.getElementById("sb-seal-conflict");
+    if (conflictBox) {
+      if (conflicts.length) {
+        const parts = conflicts
+          .map(function (x) {
+            return "采集#" + x.evap_reading_id + " 存在 " + x.holders + " 名持有者（" + x.seal_codes + "）";
+          })
+          .join("；");
+        conflictBox.textContent = "⚠ 双裂封条冲突：" + parts + "。正式册唯一持有者口径被破坏，请作废多余快照。";
+        conflictBox.classList.remove("sb-hidden");
+      } else {
+        conflictBox.classList.add("sb-hidden");
+      }
+    }
     const unsealed = await api("/api/evap/unsealed");
     const tb = document.getElementById("sb-unsealed-tbody");
     const user = getUser();
